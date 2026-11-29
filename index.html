@@ -124,7 +124,15 @@
       <div class="w-16 h-16 rounded-full border border-slate-600/50 pointer-events-none"></div>
       <div id="joystick-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-cyan-500 shadow-lg border-2 border-white/70 pointer-events-none"></div>
     </div>
-    <div class="pointer-events-auto flex flex-col items-end gap-2.5">
+    <div class="pointer-events-auto flex flex-col items-end gap-2">
+      <div class="flex gap-2">
+        <button id="btn-crawl" class="glass-panel active:scale-95 px-3 py-2 rounded-full text-[11px] font-bold text-cyan-300 border border-cyan-400/50 shadow-lg">
+          Crawl
+        </button>
+        <button id="btn-sit" class="glass-panel active:scale-95 px-3 py-2 rounded-full text-[11px] font-bold text-emerald-300 border border-emerald-400/50 shadow-lg">
+          Sit
+        </button>
+      </div>
       <button id="touch-jump" class="glass-panel active:scale-95 active:bg-amber-500/50 w-20 h-20 rounded-full flex flex-col items-center justify-center text-xs font-extrabold text-amber-300 border-2 border-amber-400/60 shadow-2xl transition-transform">
         <span class="text-base leading-none">▲</span>
         <span>JUMP</span>
@@ -137,6 +145,10 @@
     <span><strong class="text-white">WASD/Arrows</strong> Move</span>
     <span>•</span>
     <span><strong class="text-white">Space</strong> Jump</span>
+    <span>•</span>
+    <span><strong class="text-white">C</strong> Crawl</span>
+    <span>•</span>
+    <span><strong class="text-white">F</strong> Sit</span>
     <span>•</span>
     <span><strong class="text-white">Q/R</strong> Rotate Bldg</span>
     <span>•</span>
@@ -183,7 +195,9 @@
         <span id="char-progress-label" class="text-xs font-semibold text-amber-300">Best Floor: 1 • 🪙 0</span>
       </div>
       <p class="text-xs text-slate-300 mb-4">Complete floors or collect coins to unlock new human explorers. Select any unlocked character to play as them immediately.</p>
-      <div id="char-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+      <div id="char-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+      <div class="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2">Costumes &amp; Outfits</div>
+      <div id="costume-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5"></div>
       <button id="btn-close-chars" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Done</button>
     </div>
   </div>
@@ -235,6 +249,16 @@
         <p><strong>Goal:</strong> Collect the required coins per floor to unlock the green <strong>Ascend Elevator</strong> in Room 10, climb to Floor 20, and open the <strong>Gem Cabinet</strong>.</p>
       </div>
       <button id="btn-close-help" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Resume Game</button>
+    </div>
+  </div>
+
+
+  <!-- Floor Complete Dance & Transition Banner -->
+  <div id="modal-floor-complete" class="hidden fixed inset-0 z-40 pointer-events-none flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl px-8 py-6 text-center shadow-2xl border-2 border-emerald-400/70 bg-slate-950/85">
+      <div class="text-3xl mb-1">🎉🕺🎉</div>
+      <div id="fc-title" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mb-1">Floor 1 Complete!</div>
+      <div id="fc-subtitle" class="text-sm sm:text-base font-semibold text-white">Now moving to Floor 2...</div>
     </div>
   </div>
 
@@ -296,6 +320,13 @@
         id: 'alex', name: 'Alex', role: 'Master Builder', unlockFloor: 12, unlockCoins: 8000,
         skin: 0xffdbac, hair: 0x7c2d12, shirt: 0xb91c1c, vest: 0xfde047, pants: 0x0f172a, shoes: 0xf59e0b, hat: 0xfbbf24
       }
+    ];
+
+    const COSTUMES = [
+      { id: 'explorer', name: 'Explorer', vest: null, shirt: null, pants: null, hat: null, glow: false },
+      { id: 'tactical', name: 'Tactical', vest: 0x3f6212, shirt: 0x365314, pants: 0x1f2937, hat: 0x4d7c0f, glow: false },
+      { id: 'cyber', name: 'Cyber Neon', vest: 0x06b6d4, shirt: 0x0f172a, pants: 0x1e1b4b, hat: 0xe879f9, glow: true },
+      { id: 'royal', name: 'Royal Gold', vest: 0xfacc15, shirt: 0x7c2d12, pants: 0x451a03, hat: 0xfde047, glow: true }
     ];
 
     // =========================================================================
@@ -397,6 +428,7 @@
       gyroZeroBeta: 45,
       gyroNeedsZero: false,
       selectedChar: 'leo',
+      selectedCostume: 'explorer',
       playerPos: new THREE.Vector3(0, 0, 17.5),
       playerVelX: 0,
       playerVelZ: 0,
@@ -404,7 +436,12 @@
       onGround: true,
       playerYaw: Math.PI,
       walkCycle: 0,
-      cabinetOpened: false
+      cabinetOpened: false,
+      isCrawling: false,
+      isSitting: false,
+      sittingChair: null,
+      dancingTimer: 0,
+      pendingNextFloor: null
     };
 
     function loadProgress() {
@@ -415,6 +452,7 @@
           if (typeof data.coins === 'number') state.coins = data.coins;
           if (typeof data.highestFloor === 'number') state.highestFloor = data.highestFloor;
           if (data.selectedChar) state.selectedChar = data.selectedChar;
+          if (data.selectedCostume) state.selectedCostume = data.selectedCostume;
         }
       } catch (e) {}
     }
@@ -424,7 +462,8 @@
         localStorage.setItem('bim_tower_save_v1', JSON.stringify({
           coins: state.coins,
           highestFloor: state.highestFloor,
-          selectedChar: state.selectedChar
+          selectedChar: state.selectedChar,
+          selectedCostume: state.selectedCostume
         }));
       } catch (e) {}
     }
@@ -433,6 +472,10 @@
     let wallBoxes = [];
     let wallMeshes = [];
     let autoDoors = [];
+    let waterTaps = [];
+    let runningFans = [];
+    let climbSurfaces = [];
+    let chairsList = [];
     let wallMatSolid = null;
     let wallMatFaded = null;
     const camRaycaster = new THREE.Raycaster();
@@ -610,16 +653,22 @@
     function buildHumanCharacter(charId) {
       if (boyGroup) buildingPivot.remove(boyGroup);
       const cfg = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+      const cos = COSTUMES.find(o => o.id === state.selectedCostume) || COSTUMES[0];
 
       boyGroup = new THREE.Group();
+      boyGroup.rotation.order = 'YXZ'; // Ensures PUBG-style flat prone crawling faces movement direction cleanly!
 
       const skinMat = new THREE.MeshPhongMaterial({ color: cfg.skin, shininess: 25 });
       const hairMat = new THREE.MeshLambertMaterial({ color: cfg.hair });
-      const shirtMat = new THREE.MeshLambertMaterial({ color: cfg.shirt });
-      const vestMat = new THREE.MeshLambertMaterial({ color: cfg.vest });
-      const pantsMat = new THREE.MeshLambertMaterial({ color: cfg.pants });
+      const shirtMat = new THREE.MeshLambertMaterial({ color: cos.shirt || cfg.shirt });
+      const vestMat = cos.glow
+        ? new THREE.MeshPhongMaterial({ color: cos.vest || cfg.vest, emissive: cos.vest || cfg.vest, emissiveIntensity: 0.35 })
+        : new THREE.MeshLambertMaterial({ color: cos.vest || cfg.vest });
+      const pantsMat = new THREE.MeshLambertMaterial({ color: cos.pants || cfg.pants });
       const shoeMat = new THREE.MeshPhongMaterial({ color: cfg.shoes, shininess: 40 });
-      const hatMat = new THREE.MeshPhongMaterial({ color: cfg.hat, shininess: 50 });
+      const hatMat = cos.glow
+        ? new THREE.MeshPhongMaterial({ color: cos.hat || cfg.hat, emissive: cos.hat || cfg.hat, emissiveIntensity: 0.3, shininess: 80 })
+        : new THREE.MeshPhongMaterial({ color: cos.hat || cfg.hat, shininess: 50 });
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
@@ -956,7 +1005,8 @@
         ceramic: new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 95 }),
         mirror: new THREE.MeshPhongMaterial({ color: 0xbae6fd, shininess: 120, specular: 0xffffff }),
         chrome: new THREE.MeshPhongMaterial({ color: 0xe2e8f0, shininess: 110 }),
-        burner: new THREE.MeshBasicMaterial({ color: 0x0f172a })
+        burner: new THREE.MeshBasicMaterial({ color: 0x0f172a }),
+        water: new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
       };
       return furnMats;
     }
@@ -1016,6 +1066,8 @@
         mon2.position.set(sx * 1.15 + 0.22, 0.94, -1.55);
         const chair = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.4), m.fabric);
         chair.position.set(sx * 1.15, 0.25, -0.92);
+        climbSurfaces.push({ minX: cx + sx * 1.15 - 0.68, maxX: cx + sx * 1.15 + 0.68, minZ: cz - 1.42 - 0.33, maxZ: cz - 1.42 + 0.33, topY: 0.76 });
+        chairsList.push({ x: cx + sx * 1.15, z: cz - 0.92, y: 0.48, rotY: Math.PI });
         const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.55, 0.36), m.lightWood);
         shelf.position.set(-sx * 1.45, 0.78, -1.55);
         const fileCab = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.85, 0.5), m.steel);
@@ -1032,12 +1084,15 @@
         const pedR = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.22, 0.72, 10), m.darkMetal);
         pedR.position.set(0.5, 0.36, -1.35);
         fg.add(rug, table, pedL, pedR);
+        climbSurfaces.push({ minX: cx - 0.82, maxX: cx + 0.82, minZ: cz - 1.35 - 0.42, maxZ: cz - 1.35 + 0.42, topY: 0.78 });
         [-0.45, 0.45].forEach(ox => {
           const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.34), m.fabric);
           c1.position.set(ox, 0.23, -0.82);
           const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.34), m.fabric);
           c2.position.set(ox, 0.23, -1.85);
           fg.add(c1, c2);
+          chairsList.push({ x: cx + ox, z: cz - 0.82, y: 0.46, rotY: Math.PI });
+          chairsList.push({ x: cx + ox, z: cz - 1.85, y: 0.46, rotY: 0 });
         });
         const tv = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 0.06), m.screen);
         tv.position.set(-sx * 1.25, 1.55, 1.75);
@@ -1058,7 +1113,10 @@
         });
         const acUnit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.35, 0.55), m.steel);
         acUnit.position.set(sx * 1.45, 0.68, 1.45);
-        fg.add(acUnit);
+        const acFan = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.04), m.darkMetal);
+        acFan.position.set(sx * 1.45, 1.05, 1.16);
+        fg.add(acUnit, acFan);
+        runningFans.push({ mesh: acFan, axis: 'z', speed: 8.5 });
       } else if (rt === 'kitchen') {
         // Kitchen: Lower & Upper Closets/Cabinets, Sink Basin + Chrome Faucet, Stove/Oven, Fridge, Prep Counter
         const lowerCab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.62), m.wood);
@@ -1072,7 +1130,7 @@
         const upperCabR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.38), m.wood);
         upperCabR.position.set(0.35, 1.85, -1.65);
 
-        // Kitchen Sink Basin & Curved Chrome Faucet
+        // Kitchen Sink Basin & Workable Auto-Water Faucet
         const sinkBasin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.44), m.steel);
         sinkBasin.position.set(-0.95, 0.86, -1.5);
         const faucetNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 8), m.chrome);
@@ -1080,6 +1138,11 @@
         const faucetSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 8), m.chrome);
         faucetSpout.rotation.x = Math.PI / 2;
         faucetSpout.position.set(-0.95, 1.16, -1.58);
+        const kStream = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.26, 8), m.water);
+        kStream.position.set(-0.95, 1.02, -1.52);
+        kStream.visible = false;
+        fg.add(kStream);
+        waterTaps.push({ stream: kStream, x: cx - 0.95, z: cz - 1.5, baseY: 1.02 });
 
         // Stove & 4 Burners + Range Hood
         const stove = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.88, 0.62), m.darkMetal);
@@ -1097,6 +1160,7 @@
         pantryCloset.position.set(-1.55, 0.95, 1.45);
         const island = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.82, 0.52), m.lightWood);
         island.position.set(1.15, 0.41, 1.45);
+        climbSurfaces.push({ minX: cx + 1.15 - 0.55, maxX: cx + 1.15 + 0.55, minZ: cz + 1.45 - 0.26, maxZ: cz + 1.45 + 0.26, topY: 0.82 });
         fg.add(lowerCab, counterTop, upperCabL, upperCabR, sinkBasin, faucetNeck, faucetSpout, stove, fridge, pantryCloset, island);
       } else if (rt === 'toilet') {
         // Restroom / Toilet: 2 Ceramic Toilets + Stall Partitions, Vanity Counter + Twin Basins + Faucets + Mirror + Linen Closet
@@ -1131,7 +1195,11 @@
           const fSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 8), m.chrome);
           fSpout.rotation.x = Math.PI / 2;
           fSpout.position.set(bx, 1.07, -1.61);
-          fg.add(basin, fNeck, fSpout);
+          const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.028, 0.22, 8), m.water);
+          stream.position.set(bx, 0.96, -1.54);
+          stream.visible = false;
+          fg.add(basin, fNeck, fSpout, stream);
+          waterTaps.push({ stream, x: cx + bx, z: cz - 1.48, baseY: 0.96 });
         });
 
         // Storage / Linen Closet
@@ -1147,6 +1215,8 @@
         back.position.set(sx * 1.0, 0.52, -1.7);
         const cTable = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 0.45), m.lightWood);
         cTable.position.set(sx * 1.0, 0.15, -0.85);
+        climbSurfaces.push({ minX: cx + sx * 1.0 - 0.38, maxX: cx + sx * 1.0 + 0.38, minZ: cz - 0.85 - 0.22, maxZ: cz - 0.85 + 0.22, topY: 0.3 });
+        chairsList.push({ x: cx + sx * 1.0, z: cz - 1.45, y: 0.42, rotY: 0 });
         const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.45, 0.55), m.steel);
         fridge.position.set(-sx * 1.55, 0.73, -1.5);
         const counter = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.55), m.white);
@@ -1179,6 +1249,10 @@
       wallBoxes = [];
       wallMeshes = [];
       autoDoors = [];
+      waterTaps = [];
+      runningFans = [];
+      climbSurfaces = [];
+      chairsList = [];
       coinsList = [];
       obstacles = [];
       exitPortal = null;
@@ -1237,6 +1311,18 @@
         }
       }
       tradeGroupsFloor.elec.add(ledInst);
+
+      // Continuously Running Ceiling Fans / AC Diffusers in every room
+      const fanBladeMat = new THREE.MeshLambertMaterial({ color: 0x06b6d4 });
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const ctr = roomCenter(r, c);
+          const ceilFan = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.14), fanBladeMat);
+          ceilFan.position.set(ctr.x, FLOOR_HEIGHT - 0.62, ctr.z - 0.9);
+          tradeGroupsFloor.hvac.add(ceilFan);
+          runningFans.push({ mesh: ceilFan, axis: 'y', speed: 6.5 + (r + c) * 0.2 });
+        }
+      }
 
       const wallH = FLOOR_HEIGHT - 0.14;
       const wallThick = 0.28;
@@ -1594,6 +1680,27 @@
         }
         grid.appendChild(card);
       });
+
+      const cosGrid = document.getElementById('costume-grid');
+      if (cosGrid) {
+        cosGrid.innerHTML = '';
+        COSTUMES.forEach(cos => {
+          const active = state.selectedCostume === cos.id;
+          const btn = document.createElement('button');
+          btn.className = `p-2.5 rounded-xl border text-center transition cursor-pointer ${
+            active ? 'bg-cyan-500/25 border-cyan-400 text-white font-extrabold' : 'bg-slate-900/75 border-slate-700 text-slate-300 hover:border-cyan-400/50 font-semibold'
+          }`;
+          btn.innerHTML = `<div class="text-xs">${cos.name}</div>`;
+          btn.addEventListener('click', () => {
+            state.selectedCostume = cos.id;
+            buildHumanCharacter(state.selectedChar);
+            saveProgress();
+            renderCharacterGrid();
+            showToast(`Equipped ${cos.name} costume!`);
+          });
+          cosGrid.appendChild(btn);
+        });
+      }
     }
 
     // =========================================================================
@@ -1769,6 +1876,74 @@
       return { x, z };
     }
 
+    function startFloorCompleteDance(doneFloor, nextFloor) {
+      if (state.dancingTimer > 0) return;
+      state.dancingTimer = 2.5;
+      state.pendingNextFloor = nextFloor;
+      state.isCrawling = false;
+      state.isSitting = false;
+      sfx.play('win');
+      document.getElementById('fc-title').textContent = `Floor ${doneFloor} Complete!`;
+      document.getElementById('fc-subtitle').textContent = `Now moving to Floor ${nextFloor}...`;
+      document.getElementById('modal-floor-complete').classList.remove('hidden');
+      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+    }
+
+    function updateDanceSequence(dt, t) {
+      state.dancingTimer -= dt;
+      const baseY = (state.floor - 1) * FLOOR_HEIGHT;
+      // Dance steps: bounce, spin, wave arms & step!
+      boyGroup.position.set(
+        state.playerPos.x + Math.sin(t * 10) * 0.25,
+        baseY + Math.abs(Math.sin(t * 9)) * 0.35,
+        state.playerPos.z
+      );
+      boyParts.headGroup.rotation.x = 0;
+      boyGroup.rotation.set(0, state.playerYaw + t * 5.5, Math.sin(t * 10) * 0.12);
+      boyParts.leftArmPivot.rotation.x = -2.2 + Math.sin(t * 14) * 0.6;
+      boyParts.rightArmPivot.rotation.x = -2.2 - Math.sin(t * 14) * 0.6;
+      boyParts.leftLegPivot.rotation.x = Math.sin(t * 12) * 0.5;
+      boyParts.rightLegPivot.rotation.x = -Math.sin(t * 12) * 0.5;
+
+      if (state.dancingTimer <= 0) {
+        document.getElementById('modal-floor-complete').classList.add('hidden');
+        const nf = state.pendingNextFloor;
+        state.pendingNextFloor = null;
+        enterFloor(nf);
+        showToast(`Welcome! Now you are on Floor ${nf}!`);
+      }
+    }
+
+    function toggleSit() {
+      if (state.isSitting) {
+        state.isSitting = false;
+        state.sittingChair = null;
+        return;
+      }
+      const baseY = state.floor === 0 ? 0 : (state.floor - 1) * FLOOR_HEIGHT;
+      let best = null, bestDist = 1.65;
+      for (let i = 0; i < chairsList.length; i++) {
+        const ch = chairsList[i];
+        const d = Math.hypot(state.playerPos.x - ch.x, state.playerPos.z - ch.z);
+        if (d < bestDist) { bestDist = d; best = ch; }
+      }
+      if (best) {
+        state.isCrawling = false;
+        state.isSitting = true;
+        state.sittingChair = best;
+        showToast('Sitting on chair! Move or tap Sit to stand.');
+      } else {
+        showToast('Walk closer to a chair or sofa to sit!');
+      }
+    }
+
+    function toggleCrawl() {
+      state.isSitting = false;
+      state.sittingChair = null;
+      state.isCrawling = !state.isCrawling;
+      showToast(state.isCrawling ? 'Crawling! You can duck under high lasers.' : 'Standing up!');
+    }
+
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -1776,7 +1951,6 @@
       lastTime = now;
 
       if (state.started && !state.paused && !state.won) {
-        // Manual building rotation with Q / R
         if (keys['KeyQ']) {
           state.buildingYaw -= dt * 1.4;
           document.getElementById('slider-rotate').value = Math.round(((state.buildingYaw * 180 / Math.PI) % 360 + 540) % 360 - 180);
@@ -1785,8 +1959,12 @@
           state.buildingYaw += dt * 1.4;
           document.getElementById('slider-rotate').value = Math.round(((state.buildingYaw * 180 / Math.PI) % 360 + 540) % 360 - 180);
         }
-        updatePlayer(dt, now * 0.001);
-        updateFloorEntities(dt, now * 0.001);
+        if (state.dancingTimer > 0) {
+          updateDanceSequence(dt, now * 0.001);
+        } else {
+          updatePlayer(dt, now * 0.001);
+          updateFloorEntities(dt, now * 0.001);
+        }
       }
 
       buildingPivot.rotation.y = state.buildingYaw;
@@ -1804,16 +1982,28 @@
 
       const inputMag = Math.hypot(moveX, moveZ);
       const moving = inputMag > 0.05;
-      const maxSpeed = 6.8;
+      if (state.isSitting && moving) {
+        state.isSitting = false;
+        state.sittingChair = null;
+      }
+      const maxSpeed = state.isCrawling ? 4.0 : 6.8;
 
       let targetVX = 0, targetVZ = 0;
       if (moving) {
         const normX = moveX / Math.max(1, inputMag);
         const normZ = moveZ / Math.max(1, inputMag);
-        const relYaw = state.camYaw - state.buildingYaw;
-        const sinY = Math.sin(relYaw), cosY = Math.cos(relYaw);
-        const worldDX = normX * cosY + normZ * sinY;
-        const worldDZ = -normX * sinY + normZ * cosY;
+        // Project camera forward/right onto building's local horizontal plane so controls always match screen!
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        const invRot = buildingPivot.quaternion.clone().invert();
+        camDir.applyQuaternion(invRot);
+        camDir.y = 0;
+        if (camDir.lengthSq() < 0.0001) camDir.set(0, 0, -1);
+        camDir.normalize();
+        const camRight = new THREE.Vector3(-camDir.z, 0, camDir.x);
+
+        const worldDX = camRight.x * normX + camDir.x * (-normZ);
+        const worldDZ = camRight.z * normX + camDir.z * (-normZ);
         targetVX = worldDX * maxSpeed;
         targetVZ = worldDZ * maxSpeed;
 
@@ -1844,9 +2034,24 @@
         state.walkCycle = 0;
       }
 
-      const floorBaseY = state.floor === 0 ? 0 : (state.floor - 1) * FLOOR_HEIGHT;
+      let floorBaseY = state.floor === 0 ? 0 : (state.floor - 1) * FLOOR_HEIGHT;
+      // Stand over tables / desks / counters!
+      if (state.floor > 0) {
+        const curRelY = state.playerPos.y - floorBaseY;
+        for (let i = 0; i < climbSurfaces.length; i++) {
+          const sf = climbSurfaces[i];
+          if (state.playerPos.x >= sf.minX && state.playerPos.x <= sf.maxX &&
+              state.playerPos.z >= sf.minZ && state.playerPos.z <= sf.maxZ &&
+              curRelY >= sf.topY - 0.35) {
+            floorBaseY = Math.max(floorBaseY, (state.floor - 1) * FLOOR_HEIGHT + sf.topY);
+          }
+        }
+      }
+
       if ((keys['Space'] || touchInput.jump) && state.onGround) {
-        state.playerVelY = 7.6;
+        state.isSitting = false;
+        state.isCrawling = false;
+        state.playerVelY = 7.8;
         state.onGround = false;
         sfx.play('jump');
       }
@@ -1858,14 +2063,34 @@
         state.onGround = true;
       }
 
-      const swing = moving ? Math.sin(state.walkCycle) * 0.65 : 0;
-      boyParts.leftLegPivot.rotation.x = swing;
-      boyParts.rightLegPivot.rotation.x = -swing;
-      boyParts.leftArmPivot.rotation.x = -swing * 0.8;
-      boyParts.rightArmPivot.rotation.x = swing * 0.8;
-
-      boyGroup.position.copy(state.playerPos);
-      boyGroup.rotation.y = state.playerYaw;
+      if (state.isSitting && state.sittingChair) {
+        boyParts.headGroup.rotation.x = 0;
+        boyGroup.position.set(state.sittingChair.x, floorBaseY + state.sittingChair.y - 0.42, state.sittingChair.z);
+        boyGroup.rotation.set(0, state.sittingChair.rotY, 0);
+        boyParts.leftLegPivot.rotation.x = -Math.PI * 0.48;
+        boyParts.rightLegPivot.rotation.x = -Math.PI * 0.48;
+        boyParts.leftArmPivot.rotation.x = -0.35;
+        boyParts.rightArmPivot.rotation.x = -0.35;
+      } else if (state.isCrawling) {
+        // PUBG-style prone belly crawl: flat on stomach, head lifted forward, alternating arm/leg pull
+        const crawlSwing = moving ? Math.sin(state.walkCycle * 1.4) * 0.55 : 0;
+        boyGroup.position.set(state.playerPos.x, state.playerPos.y + 0.22, state.playerPos.z);
+        boyGroup.rotation.set(Math.PI * 0.48, state.playerYaw, 0);
+        boyParts.headGroup.rotation.x = -0.65;
+        boyParts.leftLegPivot.rotation.x = crawlSwing * 0.45;
+        boyParts.rightLegPivot.rotation.x = -crawlSwing * 0.45;
+        boyParts.leftArmPivot.rotation.x = -2.35 + crawlSwing;
+        boyParts.rightArmPivot.rotation.x = -2.35 - crawlSwing;
+      } else {
+        boyParts.headGroup.rotation.x = 0;
+        const swing = moving ? Math.sin(state.walkCycle) * 0.65 : 0;
+        boyParts.leftLegPivot.rotation.x = swing;
+        boyParts.rightLegPivot.rotation.x = -swing;
+        boyParts.leftArmPivot.rotation.x = -swing * 0.8;
+        boyParts.rightArmPivot.rotation.x = swing * 0.8;
+        boyGroup.position.copy(state.playerPos);
+        boyGroup.rotation.set(0, state.playerYaw, 0);
+      }
 
       if (state.invulnTimer > 0) {
         state.invulnTimer -= dt;
@@ -1935,7 +2160,7 @@
           o.mesh.position.set(o.x, 0.8 + Math.sin(t * 5) * 0.15, o.z);
         }
 
-        if (activeHit && state.invulnTimer <= 0 && py < 0.95) {
+        if (activeHit && state.invulnTimer <= 0 && py < 0.95 && !(state.isCrawling && (o.type === 'laser' || o.type === 'ductFan'))) {
           if (Math.hypot(px - o.x, pz - o.z) < o.radius) {
             state.health--;
             state.invulnTimer = 1.6;
@@ -1950,6 +2175,22 @@
             }
           }
         }
+      }
+
+      // Workable Basin Taps (auto-open water when standing in front of basin)
+      for (let i = 0; i < waterTaps.length; i++) {
+        const wt = waterTaps[i];
+        const nearBasin = Math.hypot(px - wt.x, pz - wt.z) < 1.55;
+        wt.stream.visible = nearBasin;
+        if (nearBasin) {
+          wt.stream.scale.y = 0.85 + Math.sin(t * 25 + i) * 0.15;
+        }
+      }
+
+      // Continuously Running Fans & AC Units
+      for (let i = 0; i < runningFans.length; i++) {
+        const rf = runningFans[i];
+        rf.mesh.rotation[rf.axis] += dt * rf.speed;
       }
 
       // Proximity Auto-Opening Doors
@@ -1969,7 +2210,7 @@
           exitPortal.doorR.position.x = 0.46 + slide;
         }
         if (exitPortal.unlocked && exitPortal.openProgress > 0.6 && Math.hypot(px - exitPortal.x, pz - exitPortal.z) < 1.05) {
-          enterFloor(state.floor + 1);
+          startFloorCompleteDance(state.floor, state.floor + 1);
         }
       }
 
@@ -2131,6 +2372,8 @@
 
       window.addEventListener('keydown', e => {
         if (e.code === 'KeyM') showMinimapBriefly();
+        if (e.code === 'KeyC' && !e.repeat) toggleCrawl();
+        if (e.code === 'KeyF' && !e.repeat) toggleSit();
         keys[e.code] = true;
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       });
@@ -2191,6 +2434,8 @@
       joyBase.addEventListener('pointerup', resetJoystick);
       joyBase.addEventListener('pointercancel', resetJoystick);
 
+      document.getElementById('btn-crawl').addEventListener('click', toggleCrawl);
+      document.getElementById('btn-sit').addEventListener('click', toggleSit);
       const jumpBtn = document.getElementById('touch-jump');
       jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); haptic(12); touchInput.jump = true; });
       jumpBtn.addEventListener('pointerup', () => { touchInput.jump = false; });
