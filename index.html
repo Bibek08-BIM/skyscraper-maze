@@ -36,68 +36,71 @@
 <body class="relative overflow-hidden">
   <canvas id="game-canvas"></canvas>
 
-  <!-- Top HUD -->
-  <div class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex flex-wrap items-start justify-between gap-2 px-3 pb-2 safe-top">
-    <!-- Left Stats -->
-    <div class="pointer-events-auto glass-panel rounded-xl px-3.5 py-2.5 flex flex-wrap items-center gap-3 sm:gap-4 shadow-xl">
+  <!-- Compact Corner HUD -->
+  <div class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between gap-2 px-2.5 pb-1 safe-top">
+    <!-- Top-Left Slim Stats Pill -->
+    <div class="pointer-events-auto glass-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 sm:gap-3 shadow-lg">
       <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Location</div>
-        <div id="hud-floor" class="text-sm sm:text-base font-extrabold text-sky-400">Exterior Courtyard</div>
+        <div class="hidden sm:block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Location</div>
+        <div id="hud-floor" class="text-xs sm:text-sm font-extrabold text-sky-400 whitespace-nowrap">Outside</div>
       </div>
-      <div class="h-7 w-px bg-slate-700/70"></div>
+      <div class="h-5 w-px bg-slate-700/70"></div>
       <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Floor Coins</div>
-        <div id="hud-prizes" class="text-sm sm:text-base font-bold text-amber-400">0 / 60</div>
+        <div class="hidden sm:block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Unlock</div>
+        <div id="hud-unlock" class="text-xs sm:text-sm font-bold text-emerald-400 whitespace-nowrap">Enter Bldg</div>
       </div>
-      <div class="h-7 w-px bg-slate-700/70"></div>
-      <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Exit Unlock</div>
-        <div id="hud-unlock" class="text-sm sm:text-base font-bold text-emerald-400">Enter Building</div>
-      </div>
-      <div class="h-7 w-px bg-slate-700/70"></div>
-      <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Coins</div>
-        <div id="hud-score" class="text-sm sm:text-base font-bold text-yellow-300">🪙 0</div>
-      </div>
-      <div class="h-7 w-px bg-slate-700/70"></div>
-      <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Health</div>
-        <div id="hud-health" class="text-sm sm:text-base font-bold text-rose-400">♥♥♥</div>
-      </div>
-      <div class="h-7 w-px bg-slate-700/70 hidden sm:block"></div>
+      <div class="h-5 w-px bg-slate-700/70 hidden sm:block"></div>
       <div class="hidden sm:block">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Difficulty</div>
-        <div id="hud-diff" class="text-sm font-bold text-purple-300">Lv 1</div>
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Floor Coins</div>
+        <div id="hud-prizes" class="text-xs sm:text-sm font-bold text-amber-400">0 / 60</div>
+      </div>
+      <div class="h-5 w-px bg-slate-700/70"></div>
+      <div>
+        <div class="hidden sm:block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Coins</div>
+        <div id="hud-score" class="text-xs sm:text-sm font-bold text-yellow-300 whitespace-nowrap">🪙 0</div>
+      </div>
+      <div class="h-5 w-px bg-slate-700/70"></div>
+      <div>
+        <div class="hidden sm:block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Health</div>
+        <div id="hud-health" class="text-xs sm:text-sm font-bold text-rose-400 whitespace-nowrap">♥♥♥</div>
+      </div>
+      <div class="h-5 w-px bg-slate-700/70 hidden md:block"></div>
+      <div class="hidden md:block">
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Diff</div>
+        <div id="hud-diff" class="text-xs font-bold text-purple-300">Lv 1</div>
       </div>
     </div>
 
-    <!-- Right Minimap & Controls -->
-    <div class="pointer-events-auto flex flex-col items-end gap-2">
-      <div class="flex flex-wrap items-center justify-end gap-1.5">
-        <button id="btn-chars" class="glass-panel hover:bg-slate-800/90 text-xs font-semibold px-2.5 py-2 rounded-lg text-amber-300 transition">
-          👤 Characters
-        </button>
-        <button id="btn-gyro" class="glass-panel hover:bg-slate-800/90 text-xs font-semibold px-2.5 py-2 rounded-lg text-slate-200 transition">
-          🧭 Gyro: OFF
-        </button>
-        <button id="btn-view" class="glass-panel hover:bg-slate-800/90 text-xs font-semibold px-2.5 py-2 rounded-lg text-sky-300 transition">
-          View: Follow
-        </button>
-        <button id="btn-mute" class="glass-panel hover:bg-slate-800/90 text-xs font-semibold px-2.5 py-2 rounded-lg text-slate-200 transition">
-          🔊
-        </button>
-        <button id="btn-help" class="glass-panel hover:bg-slate-800/90 text-xs font-semibold px-2.5 py-2 rounded-lg text-slate-200 transition">
-          ?
-        </button>
-      </div>
-      <div class="glass-panel rounded-xl p-2 shadow-xl">
-        <div class="flex items-center justify-between mb-1 px-1">
-          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">50-Room Floor Map</span>
-          <span id="hud-room" class="text-[10px] font-bold text-amber-300">Outside</span>
-        </div>
-        <canvas id="minimap" width="180" height="96" class="rounded bg-slate-950/90 border border-slate-800 block"></canvas>
-      </div>
+    <!-- Top-Right Compact Action Icons (always fits mobile & desktop) -->
+    <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1 max-w-[52vw] sm:max-w-none">
+      <button id="btn-toggle-map" class="glass-panel hover:bg-slate-800/90 active:scale-95 text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-emerald-300 border border-emerald-400/40 transition" title="Show Floor Map (2.5s)">
+        🗺️<span class="hidden sm:inline"> Map</span>
+      </button>
+      <button id="btn-chars" class="glass-panel hover:bg-slate-800/90 text-[11px] font-semibold px-2 py-1.5 rounded-lg text-amber-300 transition" title="Characters">
+        👤<span class="hidden sm:inline"> Chars</span>
+      </button>
+      <button id="btn-gyro" class="glass-panel hover:bg-slate-800/90 text-[11px] font-semibold px-2 py-1.5 rounded-lg text-slate-200 transition" title="Gyroscope">
+        🧭<span class="hidden sm:inline"> Gyro</span>
+      </button>
+      <button id="btn-view" class="glass-panel hover:bg-slate-800/90 text-[11px] font-semibold px-2 py-1.5 rounded-lg text-sky-300 transition" title="Camera View">
+        View: Follow
+      </button>
+      <button id="btn-mute" class="glass-panel hover:bg-slate-800/90 text-[11px] font-semibold px-2 py-1.5 rounded-lg text-slate-200 transition" title="Sound">
+        🔊
+      </button>
+      <button id="btn-help" class="glass-panel hover:bg-slate-800/90 text-[11px] font-semibold px-2 py-1.5 rounded-lg text-slate-200 transition" title="Help">
+        ?
+      </button>
     </div>
+  </div>
+
+  <!-- Auto-Hiding Floor Map Popup (2.5s) -->
+  <div id="minimap-card" class="hidden fixed top-16 right-3 z-30 glass-panel rounded-xl p-2 shadow-2xl border border-emerald-400/40">
+    <div class="flex items-center justify-between gap-2 mb-1 px-0.5">
+      <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">50-Room Map</span>
+      <span id="hud-room" class="text-[10px] font-bold text-amber-300 truncate max-w-[110px]">Outside</span>
+    </div>
+    <canvas id="minimap" width="180" height="94" class="rounded bg-slate-950/90 border border-slate-800 block"></canvas>
   </div>
 
   <!-- Building Rotate Bar (All 6 trades always visible) -->
@@ -107,7 +110,7 @@
   </div>
 
   <!-- Toast Banner -->
-  <div id="toast" class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-300 glass-panel px-5 py-2.5 rounded-full text-sm font-bold text-amber-300 shadow-2xl">
+  <div id="toast" class="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-300 glass-panel px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-amber-300 shadow-2xl whitespace-nowrap">
   </div>
 
   <!-- Action Prompt (Open Cabinet) -->
@@ -429,6 +432,7 @@
     let mazeGrid = [];
     let wallBoxes = [];
     let wallMeshes = [];
+    let autoDoors = [];
     let wallMatSolid = null;
     let wallMatFaded = null;
     const camRaycaster = new THREE.Raycaster();
@@ -887,12 +891,294 @@
     }
 
     // =========================================================================
+    // 3D FLOATING ROOM NAMES & FULL BUILDING FURNITURE
+    // =========================================================================
+    const ROOM_TYPES = [
+      { label: 'Office', type: 'office' },
+      { label: 'Kitchen', type: 'kitchen' },
+      { label: 'Restroom', type: 'toilet' },
+      { label: 'Meeting Rm', type: 'meeting' },
+      { label: 'Server Rm', type: 'server' },
+      { label: 'Lounge', type: 'lounge' },
+      { label: 'MEP Utility', type: 'utility' }
+    ];
+
+    function getRoomTitle(r, c, roomIdx, floorNum) {
+      if (r === ROWS - 1 && c === Math.floor(COLS / 2)) return `R${roomIdx} · Lobby`;
+      if (r === 0 && c === COLS - 1) return floorNum === TOTAL_FLOORS ? `R${roomIdx} · Gem Vault` : `R${roomIdx} · Elevator`;
+      const rt = ROOM_TYPES[(roomIdx + floorNum) % ROOM_TYPES.length];
+      return `R${roomIdx} · ${rt.label}`;
+    }
+
+    function createRoomLabelSprite(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(6, 8, 244, 48, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 33);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.55, 0.38, 1);
+      return sprite;
+    }
+
+    let furnMats = null;
+    function getFurnMats() {
+      if (furnMats) return furnMats;
+      furnMats = {
+        wood: new THREE.MeshPhongMaterial({ color: 0x92400e, shininess: 35 }),
+        lightWood: new THREE.MeshLambertMaterial({ color: 0xd97706 }),
+        darkMetal: new THREE.MeshPhongMaterial({ color: 0x1e293b, shininess: 60 }),
+        steel: new THREE.MeshPhongMaterial({ color: 0x94a3b8, shininess: 80 }),
+        fabric: new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }),
+        sofa: new THREE.MeshLambertMaterial({ color: 0x0f766e }),
+        rug: new THREE.MeshLambertMaterial({ color: 0x334155 }),
+        rugWarm: new THREE.MeshLambertMaterial({ color: 0x7c2d12 }),
+        screen: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+        pot: new THREE.MeshLambertMaterial({ color: 0xb45309 }),
+        plant: new THREE.MeshLambertMaterial({ color: 0x16a34a }),
+        ledGreen: new THREE.MeshBasicMaterial({ color: 0x22c55e }),
+        ledAmber: new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+        pipeBlue: new THREE.MeshPhongMaterial({ color: 0x2563eb, shininess: 50 }),
+        white: new THREE.MeshLambertMaterial({ color: 0xf8fafc }),
+        ceramic: new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 95 }),
+        mirror: new THREE.MeshPhongMaterial({ color: 0xbae6fd, shininess: 120, specular: 0xffffff }),
+        chrome: new THREE.MeshPhongMaterial({ color: 0xe2e8f0, shininess: 110 }),
+        burner: new THREE.MeshBasicMaterial({ color: 0x0f172a })
+      };
+      return furnMats;
+    }
+
+    function addPlant(fg, x, z, m) {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.3, 10), m.pot);
+      pot.position.set(x, 0.15, z);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), m.plant);
+      bush.position.set(x, 0.44, z);
+      fg.add(pot, bush);
+    }
+
+    function furnishRoom(parent, cx, cz, r, c, roomIdx, floorNum, isStart, isExit) {
+      const m = getFurnMats();
+      const fg = new THREE.Group();
+      fg.position.set(cx, 0, cz);
+
+      if (isExit) {
+        const runner = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 2.2), m.rugWarm);
+        runner.position.set(0, 0.01, 0.6);
+        fg.add(runner);
+        addPlant(fg, -1.65, 1.45, m);
+        addPlant(fg, 1.65, 1.45, m);
+        parent.add(fg);
+        return;
+      }
+
+      const rt = isStart ? 'lobby' : ROOM_TYPES[(roomIdx + floorNum) % ROOM_TYPES.length].type;
+      const sx = (roomIdx % 2 === 0 ? -1 : 1);
+
+      if (rt === 'lobby') {
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.02, 2.2), m.rugWarm);
+        rug.position.set(0, 0.01, 0);
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.95, 0.55), m.wood);
+        counter.position.set(-1.1, 0.48, -1.35);
+        const monL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.04), m.screen);
+        monL.position.set(-1.3, 1.12, -1.35);
+        const monR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.04), m.screen);
+        monR.position.set(-0.85, 1.12, -1.35);
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.38, 0.55), m.sofa);
+        bench.position.set(1.2, 0.22, -1.35);
+        fg.add(rug, counter, monL, monR, bench);
+        addPlant(fg, -1.75, 1.45, m);
+        addPlant(fg, 1.75, 1.45, m);
+      } else if (rt === 'office') {
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.02, 1.8), m.rug);
+        rug.position.set(sx * 0.9, 0.01, -1.1);
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.08, 0.65), m.wood);
+        desk.position.set(sx * 1.15, 0.72, -1.42);
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.55), m.darkMetal);
+        legL.position.set(sx * 1.15 - 0.58, 0.36, -1.42);
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.55), m.darkMetal);
+        legR.position.set(sx * 1.15 + 0.58, 0.36, -1.42);
+        const mon1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.26, 0.04), m.screen);
+        mon1.position.set(sx * 1.15 - 0.22, 0.94, -1.55);
+        const mon2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.26, 0.04), m.screen);
+        mon2.position.set(sx * 1.15 + 0.22, 0.94, -1.55);
+        const chair = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.4), m.fabric);
+        chair.position.set(sx * 1.15, 0.25, -0.92);
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.55, 0.36), m.lightWood);
+        shelf.position.set(-sx * 1.45, 0.78, -1.55);
+        const fileCab = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.85, 0.5), m.steel);
+        fileCab.position.set(-sx * 1.5, 0.43, 1.45);
+        fg.add(rug, desk, legL, legR, mon1, mon2, chair, shelf, fileCab);
+        addPlant(fg, sx * 1.65, 1.5, m);
+      } else if (rt === 'meeting') {
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.02, 2.0), m.rug);
+        rug.position.set(0, 0.01, -1.2);
+        const table = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.08, 0.85), m.wood);
+        table.position.set(0, 0.74, -1.35);
+        const pedL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.22, 0.72, 10), m.darkMetal);
+        pedL.position.set(-0.5, 0.36, -1.35);
+        const pedR = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.22, 0.72, 10), m.darkMetal);
+        pedR.position.set(0.5, 0.36, -1.35);
+        fg.add(rug, table, pedL, pedR);
+        [-0.45, 0.45].forEach(ox => {
+          const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.34), m.fabric);
+          c1.position.set(ox, 0.23, -0.82);
+          const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.34), m.fabric);
+          c2.position.set(ox, 0.23, -1.85);
+          fg.add(c1, c2);
+        });
+        const tv = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 0.06), m.screen);
+        tv.position.set(-sx * 1.25, 1.55, 1.75);
+        fg.add(tv);
+        addPlant(fg, sx * 1.65, 1.5, m);
+      } else if (rt === 'server') {
+        const floorGrid = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.03, 1.2), m.darkMetal);
+        floorGrid.position.set(0, 0.015, -1.4);
+        fg.add(floorGrid);
+        [-1.15, 0, 1.15].forEach(rx => {
+          const rack = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.0, 0.62), m.darkMetal);
+          rack.position.set(rx, 1.0, -1.45);
+          const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.04), m.ledGreen);
+          led1.position.set(rx - 0.18, 1.0, -1.13);
+          const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.04), m.screen);
+          led2.position.set(rx + 0.18, 1.0, -1.13);
+          fg.add(rack, led1, led2);
+        });
+        const acUnit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.35, 0.55), m.steel);
+        acUnit.position.set(sx * 1.45, 0.68, 1.45);
+        fg.add(acUnit);
+      } else if (rt === 'kitchen') {
+        // Kitchen: Lower & Upper Closets/Cabinets, Sink Basin + Chrome Faucet, Stove/Oven, Fridge, Prep Counter
+        const lowerCab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.62), m.wood);
+        lowerCab.position.set(-0.35, 0.425, -1.52);
+        const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.06, 0.66), m.white);
+        counterTop.position.set(-0.35, 0.88, -1.52);
+
+        // Upper wall closets/cabinets
+        const upperCabL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.38), m.wood);
+        upperCabL.position.set(-1.05, 1.85, -1.65);
+        const upperCabR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.38), m.wood);
+        upperCabR.position.set(0.35, 1.85, -1.65);
+
+        // Kitchen Sink Basin & Curved Chrome Faucet
+        const sinkBasin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.44), m.steel);
+        sinkBasin.position.set(-0.95, 0.86, -1.5);
+        const faucetNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 8), m.chrome);
+        faucetNeck.position.set(-0.95, 1.04, -1.66);
+        const faucetSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 8), m.chrome);
+        faucetSpout.rotation.x = Math.PI / 2;
+        faucetSpout.position.set(-0.95, 1.16, -1.58);
+
+        // Stove & 4 Burners + Range Hood
+        const stove = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.88, 0.62), m.darkMetal);
+        stove.position.set(0.35, 0.44, -1.52);
+        [[-0.15, -0.14], [0.15, -0.14], [-0.15, 0.14], [0.15, 0.14]].forEach(([bx, bz]) => {
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 10), m.burner);
+          b.position.set(0.35 + bx, 0.89, -1.52 + bz);
+          fg.add(b);
+        });
+
+        // Tall Refrigerator & Pantry Closet
+        const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.85, 0.65), m.steel);
+        fridge.position.set(1.38, 0.925, -1.5);
+        const pantryCloset = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.9, 0.55), m.wood);
+        pantryCloset.position.set(-1.55, 0.95, 1.45);
+        const island = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.82, 0.52), m.lightWood);
+        island.position.set(1.15, 0.41, 1.45);
+        fg.add(lowerCab, counterTop, upperCabL, upperCabR, sinkBasin, faucetNeck, faucetSpout, stove, fridge, pantryCloset, island);
+      } else if (rt === 'toilet') {
+        // Restroom / Toilet: 2 Ceramic Toilets + Stall Partitions, Vanity Counter + Twin Basins + Faucets + Mirror + Linen Closet
+        [-1.35, -0.35].forEach(tx => {
+          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.4, 12), m.ceramic);
+          bowl.position.set(tx, 0.2, -1.4);
+          const tank = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.18), m.ceramic);
+          tank.position.set(tx, 0.52, -1.68);
+          fg.add(bowl, tank);
+        });
+        // Privacy Stall Dividers
+        [-1.8, -0.85, 0.1].forEach(dx => {
+          const div = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.75, 0.95), m.darkMetal);
+          div.position.set(dx, 0.95, -1.4);
+          fg.add(div);
+        });
+
+        // Vanity Counter + Twin Wash Basins + Chrome Faucets + Mirror
+        const vanity = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.8, 0.56), m.wood);
+        vanity.position.set(1.05, 0.4, -1.54);
+        const vanityTop = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.05, 0.6), m.white);
+        vanityTop.position.set(1.05, 0.82, -1.54);
+        const mirror = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.85, 0.04), m.mirror);
+        mirror.position.set(1.05, 1.55, -1.8);
+        fg.add(vanity, vanityTop, mirror);
+
+        [0.68, 1.42].forEach(bx => {
+          const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.14, 14), m.ceramic);
+          basin.position.set(bx, 0.86, -1.48);
+          const fNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 8), m.chrome);
+          fNeck.position.set(bx, 0.98, -1.68);
+          const fSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 8), m.chrome);
+          fSpout.rotation.x = Math.PI / 2;
+          fSpout.position.set(bx, 1.07, -1.61);
+          fg.add(basin, fNeck, fSpout);
+        });
+
+        // Storage / Linen Closet
+        const closet = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.9, 0.52), m.white);
+        closet.position.set(-1.45, 0.95, 1.48);
+        fg.add(closet);
+      } else if (rt === 'lounge') {
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.02, 2.0), m.rugWarm);
+        rug.position.set(sx * 0.6, 0.01, -1.15);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.36, 0.65), m.sofa);
+        seat.position.set(sx * 1.0, 0.22, -1.45);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.46, 0.16), m.sofa);
+        back.position.set(sx * 1.0, 0.52, -1.7);
+        const cTable = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 0.45), m.lightWood);
+        cTable.position.set(sx * 1.0, 0.15, -0.85);
+        const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.45, 0.55), m.steel);
+        fridge.position.set(-sx * 1.55, 0.73, -1.5);
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.55), m.white);
+        counter.position.set(-sx * 1.3, 0.43, 1.45);
+        fg.add(rug, seat, back, cTable, fridge, counter);
+        addPlant(fg, sx * 1.65, 1.5, m);
+      } else {
+        // MEP Utility Equipment Room
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.05, 1.1), m.ledAmber);
+        pad.position.set(0, 0.025, -1.45);
+        const chiller = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.25, 0.7), m.pipeBlue);
+        chiller.position.set(-0.9, 0.65, -1.45);
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.35, 12), m.steel);
+        tank.position.set(0.25, 0.7, -1.45);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.65, 0.45), m.darkMetal);
+        panel.position.set(1.25, 0.85, -1.45);
+        const gauge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.04), m.ledGreen);
+        gauge.position.set(1.25, 1.25, -1.21);
+        fg.add(pad, chiller, tank, panel, gauge);
+      }
+
+      parent.add(fg);
+    }
+
+    // =========================================================================
     // BUILD ACTIVE FLOOR (50 ROOMS, REAL WALLS/FLOOR/CEILING, DUCT & PIPE TUNNELS)
     // =========================================================================
     function buildActiveFloor(floorNum) {
       while (floorGroup.children.length > 0) floorGroup.remove(floorGroup.children[0]);
       wallBoxes = [];
       wallMeshes = [];
+      autoDoors = [];
       coinsList = [];
       obstacles = [];
       exitPortal = null;
@@ -955,33 +1241,116 @@
       const wallH = FLOOR_HEIGHT - 0.14;
       const wallThick = 0.28;
 
-      function addWall(cx, cz, w, d) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), wallMatSolid);
-        mesh.position.set(cx, wallH / 2, cz);
-        tradeGroupsFloor.arch.add(mesh);
-        wallMeshes.push(mesh);
+      const winGlassMat = new THREE.MeshLambertMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
+      const doorLeafMat = new THREE.MeshPhongMaterial({ color: 0xb45309, shininess: 40 });
+      const doorGlassMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+
+      function addWall(cx, cz, w, d, hasWindow) {
+        if (!hasWindow) {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), wallMatSolid);
+          mesh.position.set(cx, wallH / 2, cz);
+          tradeGroupsFloor.arch.add(mesh);
+          wallMeshes.push(mesh);
+        } else {
+          const horiz = w > d;
+          const span = horiz ? w : d;
+          const sillH = 1.05, winH = 1.65, headH = wallH - sillH - winH;
+          const pierW = 0.85, glassW = span - pierW * 2;
+
+          // Lower sill wall & upper header
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(horiz ? span : d, sillH, horiz ? d : span), wallMatSolid);
+          sill.position.set(cx, sillH / 2, cz);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(horiz ? span : d, headH, horiz ? d : span), wallMatSolid);
+          head.position.set(cx, wallH - headH / 2, cz);
+          tradeGroupsFloor.arch.add(sill, head);
+          wallMeshes.push(sill, head);
+
+          // Side piers & window glass + mullion
+          const offset = span / 2 - pierW / 2;
+          [-offset, offset].forEach(o => {
+            const pier = new THREE.Mesh(new THREE.BoxGeometry(horiz ? pierW : d, winH, horiz ? d : pierW), wallMatSolid);
+            pier.position.set(horiz ? cx + o : cx, sillH + winH / 2, horiz ? cz : cz + o);
+            tradeGroupsFloor.arch.add(pier);
+            wallMeshes.push(pier);
+          });
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(horiz ? glassW : 0.06, winH, horiz ? 0.06 : glassW), winGlassMat);
+          glass.position.set(cx, sillH + winH / 2, cz);
+          const mullion = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.08 : 0.14, winH, horiz ? 0.14 : 0.08), trimMat);
+          mullion.position.set(cx, sillH + winH / 2, cz);
+          tradeGroupsFloor.arch.add(glass, mullion);
+        }
         wallBoxes.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
       }
 
-      function addDoorFrame(cx, cz, isHorizontal) {
+      function addAutoDoor(cx, cz, isHorizontal) {
+        const doorOpenW = 2.2;
+        const stubLen = (ROOM_SIZE - doorOpenW) / 2;
+        const doorH = 2.55;
+
+        // Side wall stubs flanking the 2.2m doorway
+        [-1, 1].forEach(side => {
+          const offset = side * (doorOpenW / 2 + stubLen / 2);
+          const sw = isHorizontal ? stubLen : wallThick;
+          const sd = isHorizontal ? wallThick : stubLen;
+          const sx = isHorizontal ? cx + offset : cx;
+          const sz = isHorizontal ? cz : cz + offset;
+          const stub = new THREE.Mesh(new THREE.BoxGeometry(sw, wallH, sd), wallMatSolid);
+          stub.position.set(sx, wallH / 2, sz);
+          tradeGroupsFloor.arch.add(stub);
+          wallMeshes.push(stub);
+          wallBoxes.push({ minX: sx - sw / 2, maxX: sx + sw / 2, minZ: sz - sd / 2, maxZ: sz + sd / 2 });
+        });
+
+        // Header above doorway
+        const headerH = wallH - doorH;
+        const header = new THREE.Mesh(
+          new THREE.BoxGeometry(isHorizontal ? doorOpenW : wallThick, headerH, isHorizontal ? wallThick : doorOpenW),
+          wallMatSolid
+        );
+        header.position.set(cx, doorH + headerH / 2, cz);
+        tradeGroupsFloor.arch.add(header);
+        wallMeshes.push(header);
+
+        // Door frame trim
         const lintel = new THREE.Mesh(
-          new THREE.BoxGeometry(isHorizontal ? ROOM_SIZE : 0.34, 0.45, isHorizontal ? 0.34 : ROOM_SIZE),
+          new THREE.BoxGeometry(isHorizontal ? doorOpenW + 0.12 : 0.34, 0.12, isHorizontal ? 0.34 : doorOpenW + 0.12),
           trimMat
         );
-        lintel.position.set(cx, wallH - 0.22, cz);
+        lintel.position.set(cx, doorH, cz);
         tradeGroupsFloor.arch.add(lintel);
+
+        // Hinged swinging door leaf (opens automatically when player approaches!)
+        const pivot = new THREE.Group();
+        pivot.position.set(isHorizontal ? cx - doorOpenW / 2 : cx, 0, isHorizontal ? cz : cz - doorOpenW / 2);
+        const leaf = new THREE.Mesh(
+          new THREE.BoxGeometry(isHorizontal ? doorOpenW : 0.08, doorH - 0.05, isHorizontal ? 0.08 : doorOpenW),
+          doorLeafMat
+        );
+        leaf.position.set(isHorizontal ? doorOpenW / 2 : 0, (doorH - 0.05) / 2, isHorizontal ? 0 : doorOpenW / 2);
+        const visionGlass = new THREE.Mesh(
+          new THREE.BoxGeometry(isHorizontal ? 0.55 : 0.1, 0.85, isHorizontal ? 0.1 : 0.55),
+          doorGlassMat
+        );
+        visionGlass.position.set(isHorizontal ? doorOpenW * 0.65 : 0, 1.55, isHorizontal ? 0 : doorOpenW * 0.65);
+        pivot.add(leaf, visionGlass);
+        tradeGroupsFloor.arch.add(pivot);
+
+        autoDoors.push({ pivot, x: cx, z: cz, angle: 0 });
       }
 
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const cell = mazeGrid[r][c];
           const center = roomCenter(r, c);
-          if (cell.n) addWall(center.x, center.z - ROOM_SIZE / 2, ROOM_SIZE, wallThick);
-          else if (r > 0) addDoorFrame(center.x, center.z - ROOM_SIZE / 2, true);
-          if (cell.w) addWall(center.x - ROOM_SIZE / 2, center.z, wallThick, ROOM_SIZE);
-          else if (c > 0) addDoorFrame(center.x - ROOM_SIZE / 2, center.z, false);
-          if (r === ROWS - 1 && cell.s) addWall(center.x, center.z + ROOM_SIZE / 2, ROOM_SIZE, wallThick);
-          if (c === COLS - 1 && cell.e) addWall(center.x + ROOM_SIZE / 2, center.z, wallThick, ROOM_SIZE);
+          if (cell.n) addWall(center.x, center.z - ROOM_SIZE / 2, ROOM_SIZE, wallThick, r === 0);
+          else if (r > 0) addAutoDoor(center.x, center.z - ROOM_SIZE / 2, true);
+          if (cell.w) addWall(center.x - ROOM_SIZE / 2, center.z, wallThick, ROOM_SIZE, c === 0);
+          else if (c > 0) addAutoDoor(center.x - ROOM_SIZE / 2, center.z, false);
+          if (r === ROWS - 1) {
+            if (cell.s) addWall(center.x, center.z + ROOM_SIZE / 2, ROOM_SIZE, wallThick, true);
+            else if (floorNum === 1) addAutoDoor(center.x, center.z + ROOM_SIZE / 2, true);
+          }
+          if (c === COLS - 1 && cell.e) addWall(center.x + ROOM_SIZE / 2, center.z, wallThick, ROOM_SIZE, true);
         }
       }
 
@@ -1026,6 +1395,14 @@
           const roomIdx = r * COLS + c + 1;
           const isStartRoom = (r === startR && c === startC);
           const isExitRoom = (r === exitR && c === exitC);
+
+          // 3D Floating Room Name Sign
+          const rLabel = createRoomLabelSprite(getRoomTitle(r, c, roomIdx, floorNum));
+          rLabel.position.set(center.x, 3.55, center.z);
+          floorGroup.add(rLabel);
+
+          // Furnish each room
+          furnishRoom(tradeGroupsFloor.arch, center.x, center.z, r, c, roomIdx, floorNum, isStartRoom, isExitRoom);
 
           // 1. Standard Room Gold Coin
           const cMesh = createCoinMesh(false);
@@ -1116,15 +1493,45 @@
       // Build Exit Portal (Floors 1..19) OR Top-Floor Hidden Gem Cabinet (Floor 20)
       const exitPos = roomCenter(exitR, exitC);
       if (floorNum < TOTAL_FLOORS) {
-        const portalGroup = new THREE.Group();
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.15, 10, 24), new THREE.MeshBasicMaterial({ color: 0x64748b }));
-        ring.rotation.x = Math.PI / 2; ring.position.y = 0.2;
-        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 3.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
-        beam.position.y = 1.6;
-        portalGroup.add(ring, beam);
-        portalGroup.position.set(exitPos.x, 0, exitPos.z);
-        floorGroup.add(portalGroup);
-        exitPortal = { group: portalGroup, ring, beam, x: exitPos.x, z: exitPos.z, unlocked: false };
+        const elevGroup = new THREE.Group();
+        const steelMat = new THREE.MeshPhongMaterial({ color: 0x64748b, shininess: 60 });
+        const innerMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+        const doorMat = new THREE.MeshPhongMaterial({ color: 0x94a3b8, shininess: 80 });
+        const statusMat = new THREE.MeshBasicMaterial({ color: 0xef4444 }); // Red when locked, Green when open
+
+        // Elevator cabin walls & floor
+        const backW = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.9, 0.14), innerMat);
+        backW.position.set(0, 1.45, -0.95);
+        const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 1.9), innerMat);
+        sideL.position.set(-1.05, 1.45, 0);
+        const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.9, 1.9), innerMat);
+        sideR.position.set(1.05, 1.45, 0);
+        const topCap = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.22, 2.05), steelMat);
+        topCap.position.set(0, 2.9, 0);
+        const floorPad = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 1.8), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+        floorPad.position.set(0, 0.04, 0);
+
+        // Front metallic frame + status light
+        const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.8, 0.2), steelMat);
+        frameL.position.set(-1.02, 1.4, 0.92);
+        const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.8, 0.2), steelMat);
+        frameR.position.set(1.02, 1.4, 0.92);
+        const statusLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), statusMat);
+        statusLight.position.set(0, 2.65, 1.02);
+
+        // Two sliding elevator doors (closed initially)
+        const doorL = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.5, 0.1), doorMat);
+        doorL.position.set(-0.46, 1.25, 0.88);
+        const doorR = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.5, 0.1), doorMat);
+        doorR.position.set(0.46, 1.25, 0.88);
+
+        elevGroup.add(backW, sideL, sideR, topCap, floorPad, frameL, frameR, statusLight, doorL, doorR);
+        elevGroup.position.set(exitPos.x, 0, exitPos.z - 0.5);
+        floorGroup.add(elevGroup);
+        exitPortal = {
+          group: elevGroup, doorL, doorR, statusLight, floorPad,
+          x: exitPos.x, z: exitPos.z - 0.5, unlocked: false, openProgress: 0
+        };
       } else {
         const cabGroup = new THREE.Group();
         const cabBody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.6, 1.2), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
@@ -1232,7 +1639,7 @@
       document.getElementById('hud-diff').textContent = `Lv ${Math.max(1, state.floor)}`;
 
       const rm = state.floor === 0 ? null : worldToRoom(state.playerPos.x, state.playerPos.z);
-      document.getElementById('hud-room').textContent = rm ? `Room ${rm.id}/50` : 'Outside';
+      document.getElementById('hud-room').textContent = rm ? getRoomTitle(rm.r, rm.c, rm.id, state.floor) : 'Outside';
       drawMinimap();
     }
 
@@ -1498,10 +1905,10 @@
 
           if (exitPortal && !exitPortal.unlocked && state.floorCoinsCollected >= state.requiredCoins) {
             exitPortal.unlocked = true;
-            exitPortal.ring.material.color.setHex(0x10b981);
-            exitPortal.beam.material.color.setHex(0x10b981);
-            exitPortal.beam.material.opacity = 0.55;
-            showToast('Elevator Unlocked! Head to the green portal in Room 10!');
+            exitPortal.statusLight.material.color.setHex(0x10b981);
+            exitPortal.floorPad.material.color.setHex(0x10b981);
+            sfx.play('floor');
+            showToast('Task Complete! Elevator doors opening in Room 10!');
           }
           updateHUD();
         }
@@ -1545,9 +1952,23 @@
         }
       }
 
+      // Proximity Auto-Opening Doors
+      for (let i = 0; i < autoDoors.length; i++) {
+        const d = autoDoors[i];
+        const near = Math.hypot(px - d.x, pz - d.z) < 2.5;
+        const targetAngle = near ? Math.PI * 0.52 : 0;
+        d.angle += (targetAngle - d.angle) * Math.min(1, dt * 8);
+        d.pivot.rotation.y = d.angle;
+      }
+
       if (exitPortal) {
-        exitPortal.ring.rotation.z += dt * 1.5;
-        if (exitPortal.unlocked && Math.hypot(px - exitPortal.x, pz - exitPortal.z) < 1.25) {
+        if (exitPortal.unlocked && exitPortal.openProgress < 1) {
+          exitPortal.openProgress = Math.min(1, exitPortal.openProgress + dt * 1.6);
+          const slide = exitPortal.openProgress * 0.85;
+          exitPortal.doorL.position.x = -0.46 - slide;
+          exitPortal.doorR.position.x = 0.46 + slide;
+        }
+        if (exitPortal.unlocked && exitPortal.openProgress > 0.6 && Math.hypot(px - exitPortal.x, pz - exitPortal.z) < 1.05) {
           enterFloor(state.floor + 1);
         }
       }
@@ -1624,14 +2045,14 @@
       const enableBtn = document.getElementById('btn-gyro-enable');
       const disableBtn = document.getElementById('btn-gyro-disable');
       if (state.gyroEnabled) {
-        btn.textContent = '🧭 Gyro: ON';
+        btn.innerHTML = '🧭<span class="hidden sm:inline"> ON</span>';
         btn.classList.add('text-emerald-300');
         badge.textContent = 'Status: ON';
         badge.className = 'text-xs font-bold text-emerald-400';
         enableBtn.textContent = 'Re-Center (0°)';
         disableBtn.classList.remove('hidden');
       } else {
-        btn.textContent = '🧭 Gyro: OFF';
+        btn.innerHTML = '🧭<span class="hidden sm:inline"> Gyro</span>';
         btn.classList.remove('text-emerald-300');
         badge.textContent = 'Status: OFF';
         badge.className = 'text-xs font-bold text-slate-400';
@@ -1709,6 +2130,7 @@
       });
 
       window.addEventListener('keydown', e => {
+        if (e.code === 'KeyM') showMinimapBriefly();
         keys[e.code] = true;
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       });
@@ -1780,6 +2202,17 @@
         state.buildingYaw = (Number(e.target.value) * Math.PI) / 180;
       });
 
+      let mapAutoHideTimer = null;
+      function showMinimapBriefly() {
+        const card = document.getElementById('minimap-card');
+        card.classList.remove('hidden');
+        drawMinimap();
+        clearTimeout(mapAutoHideTimer);
+        mapAutoHideTimer = setTimeout(() => {
+          card.classList.add('hidden');
+        }, 2500);
+      }
+      document.getElementById('btn-toggle-map').addEventListener('click', showMinimapBriefly);
       document.getElementById('btn-gyro').addEventListener('click', openGyroWalkthrough);
       document.getElementById('btn-gyro-enable').addEventListener('click', enableAndCalibrateGyro);
       document.getElementById('btn-gyro-disable').addEventListener('click', disableGyro);
