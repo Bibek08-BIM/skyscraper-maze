@@ -94,13 +94,13 @@
     </div>
   </div>
 
-  <!-- Auto-Hiding Floor Map Popup (2.5s) -->
-  <div id="minimap-card" class="hidden fixed top-16 right-3 z-30 glass-panel rounded-xl p-2 shadow-2xl border border-emerald-400/40">
-    <div class="flex items-center justify-between gap-2 mb-1 px-0.5">
-      <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">50-Room Map</span>
-      <span id="hud-room" class="text-[10px] font-bold text-amber-300 truncate max-w-[110px]">Outside</span>
+  <!-- Always-Visible Top-Right 50-Room Floor Map -->
+  <div id="minimap-card" class="fixed top-14 right-2.5 z-20 glass-panel rounded-xl p-1.5 shadow-xl border border-emerald-400/35">
+    <div class="flex items-center justify-between gap-1.5 mb-1 px-0.5">
+      <span class="text-[9px] uppercase tracking-wider text-emerald-300 font-bold">Map</span>
+      <span id="hud-room" class="text-[9px] font-bold text-amber-300 truncate max-w-[92px] sm:max-w-[115px]">Outside</span>
     </div>
-    <canvas id="minimap" width="180" height="94" class="rounded bg-slate-950/90 border border-slate-800 block"></canvas>
+    <canvas id="minimap" width="160" height="84" class="w-[128px] h-[68px] sm:w-[160px] sm:h-[84px] rounded bg-slate-950/90 border border-slate-800 block"></canvas>
   </div>
 
   <!-- Building Rotate Bar (All 6 trades always visible) -->
@@ -781,44 +781,114 @@
     }
 
     // =========================================================================
-    // EXTERIOR COURTYARD
+    // SCENIC EXTERIOR PLAZA, PARK, REFLECTING POOLS & SKYLINE
     // =========================================================================
     function buildExterior() {
       exteriorGroup = new THREE.Group();
 
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(180, 180),
-        new THREE.MeshLambertMaterial({ color: 0x0f172a })
+      // Grass park & stone plaza ground
+      const grass = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 240),
+        new THREE.MeshLambertMaterial({ color: 0x064e3b })
       );
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -0.05;
-      exteriorGroup.add(ground);
+      grass.rotation.x = -Math.PI / 2;
+      grass.position.y = -0.08;
+      exteriorGroup.add(grass);
 
-      const gridHelper = new THREE.GridHelper(160, 40, 0x1e293b, 0x1e293b);
-      gridHelper.position.y = -0.02;
-      exteriorGroup.add(gridHelper);
+      const plaza = new THREE.Mesh(
+        new THREE.BoxGeometry(BUILDING_W + 26, 0.1, BUILDING_D + 34),
+        new THREE.MeshLambertMaterial({ color: 0x1e293b })
+      );
+      plaza.position.set(0, -0.04, 6);
+      exteriorGroup.add(plaza);
 
+      // Grand Stone & Illuminated Walkway
       const walkway = new THREE.Mesh(
-        new THREE.BoxGeometry(6, 0.08, 22),
-        new THREE.MeshLambertMaterial({ color: 0x334155 })
+        new THREE.BoxGeometry(6.5, 0.12, 24),
+        new THREE.MeshLambertMaterial({ color: 0x475569 })
       );
-      walkway.position.set(0, 0, 18);
+      walkway.position.set(0, -0.01, 18);
       exteriorGroup.add(walkway);
 
-      const archMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      const archL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 0.6), archMat);
-      archL.position.set(-2.5, 1.8, HALF_D + 0.2);
-      const archR = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 0.6), archMat);
-      archR.position.set(2.5, 1.8, HALF_D + 0.2);
-      const archTop = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.4, 0.6), archMat);
-      archTop.position.set(0, 3.6, HALF_D + 0.2);
-      exteriorGroup.add(archL, archR, archTop);
+      const stripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      [-3.1, 3.1].forEach(sx => {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 22), stripMat);
+        strip.position.set(sx, 0.06, 18);
+        exteriorGroup.add(strip);
+      });
 
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, 2.2), new THREE.MeshLambertMaterial({ color: 0xeab308 }));
-      pad.position.set(-10, 0.8, 22);
-      const chillers = new THREE.Mesh(new THREE.BoxGeometry(4, 1.8, 2.5), new THREE.MeshLambertMaterial({ color: 0x06b6d4 }));
-      chillers.position.set(10, 0.9, 22);
-      exteriorGroup.add(pad, chillers);
+      // Twin Reflecting Pools with Glowing Fountain Jets
+      const poolRimMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+      const poolWaterMat = new THREE.MeshPhongMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.4, shininess: 100 });
+      [-11.5, 11.5].forEach(px => {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.35, 9.5), poolRimMat);
+        rim.position.set(px, 0.14, 21);
+        const water = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.38, 8.6), poolWaterMat);
+        water.position.set(px, 0.15, 21);
+        const jet = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 10), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 }));
+        jet.position.set(px, 1.25, 21);
+        exteriorGroup.add(rim, water, jet);
+      });
+
+      // Cantilevered Architectural Entrance Canopy & Glowing Arch
+      const canopyMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, shininess: 90 });
+      const canopyFrameMat = new THREE.MeshPhongMaterial({ color: 0xfbbf24, shininess: 80 });
+      const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.22, 5.2), canopyMat);
+      canopyRoof.position.set(0, 4.1, HALF_D + 2.4);
+      const canopyTrim = new THREE.Mesh(new THREE.BoxGeometry(9.7, 0.14, 5.4), canopyFrameMat);
+      canopyTrim.position.set(0, 4.02, HALF_D + 2.4);
+      const pillarL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.1, 10), canopyFrameMat);
+      pillarL.position.set(-4.2, 2.05, HALF_D + 4.6);
+      const pillarR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.1, 10), canopyFrameMat);
+      pillarR.position.set(4.2, 2.05, HALF_D + 4.6);
+      exteriorGroup.add(canopyRoof, canopyTrim, pillarL, pillarR);
+
+      // Stylized Park Trees & Warm Glowing Street Lamps
+      const trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      const leafMat1 = new THREE.MeshLambertMaterial({ color: 0x15803d });
+      const leafMat2 = new THREE.MeshLambertMaterial({ color: 0x22c55e });
+      const poleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      const lampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+      const treeCoords = [
+        [-22, 18], [-22, 26], [22, 18], [22, 26],
+        [-28, 8], [28, 8], [-28, -8], [28, -8],
+        [-19, -20], [19, -20], [-6, 29], [6, 29]
+      ];
+      treeCoords.forEach(([tx, tz]) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8), trunkMat);
+        trunk.position.set(tx, 1.1, tz);
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.35, 10, 10), leafMat1);
+        c1.position.set(tx, 2.7, tz);
+        const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 10), leafMat2);
+        c2.position.set(tx + 0.4, 3.4, tz - 0.2);
+        exteriorGroup.add(trunk, c1, c2);
+      });
+
+      [[-4.2, 22], [4.2, 22], [-4.2, 28], [4.2, 28]].forEach(([lx, lz]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.8, 8), poleMat);
+        pole.position.set(lx, 1.9, lz);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), lampMat);
+        bulb.position.set(lx, 3.9, lz);
+        exteriorGroup.add(pole, bulb);
+      });
+
+      // Distant Lit City Skyline Silhouettes
+      const skyBuildingMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+      const skyWinMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+      for (let i = 0; i < 18; i++) {
+        const angle = (i / 18) * Math.PI * 2;
+        const dist = 85 + (i % 3) * 14;
+        const bx = Math.cos(angle) * dist;
+        const bz = Math.sin(angle) * dist;
+        const bh = 22 + (i * 13) % 45;
+        const bw = 9 + (i % 4) * 3;
+        const sb = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), skyBuildingMat);
+        sb.position.set(bx, bh / 2, bz);
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.4, 0.5, bw + 0.4), skyWinMat);
+        crown.position.set(bx, bh - 0.8, bz);
+        exteriorGroup.add(sb, crown);
+      }
 
       buildingPivot.add(exteriorGroup);
     }
@@ -917,6 +987,43 @@
       const dataRiser2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, totalH, 0.25), dataMat);
       dataRiser2.position.set(2, totalH / 2, -HALF_D + 0.8);
       tradeGroupsTower.data.add(dataRiser1, dataRiser2);
+
+      // 7. STYLISH ARCHITECTURE: Vertical Gold/Titanium Exoskeleton Fins, Illuminated Floor Spandrels & Sky Crown
+      const finMat = new THREE.MeshPhongMaterial({ color: 0xfbbf24, shininess: 90 });
+      const titaniumMat = new THREE.MeshPhongMaterial({ color: 0x94a3b8, shininess: 70 });
+      const neonBandMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+      // Sleek vertical exterior fins along front & back facades
+      const finGeo = new THREE.BoxGeometry(0.24, totalH + 3, 0.75);
+      for (let c = 0; c <= COLS; c += 2) {
+        const fx = -HALF_W + c * ROOM_SIZE;
+        const finF = new THREE.Mesh(finGeo, finMat);
+        finF.position.set(fx, (totalH + 3) / 2, HALF_D + 0.35);
+        const finB = new THREE.Mesh(finGeo, finMat);
+        finB.position.set(fx, (totalH + 3) / 2, -HALF_D - 0.35);
+        tradeGroupsTower.arch.add(finF, finB);
+      }
+
+      // Illuminated Sky-Terrace Cantilever Bands every 5 storeys (Floors 5, 10, 15, 20)
+      [5, 10, 15, 20].forEach(f => {
+        const bandY = f * FLOOR_HEIGHT;
+        const terrace = new THREE.Mesh(new THREE.BoxGeometry(BUILDING_W + 2.6, 0.38, BUILDING_D + 2.6), titaniumMat);
+        terrace.position.set(0, bandY, 0);
+        const glowRim = new THREE.Mesh(new THREE.BoxGeometry(BUILDING_W + 2.75, 0.14, BUILDING_D + 2.75), neonBandMat);
+        glowRim.position.set(0, bandY + 0.12, 0);
+        tradeGroupsTower.arch.add(terrace, glowRim);
+      });
+
+      // Dramatic Architectural Rooftop Crown & Spire
+      const crownBase = new THREE.Mesh(new THREE.BoxGeometry(BUILDING_W - 6, 2.2, BUILDING_D - 4), titaniumMat);
+      crownBase.position.set(0, totalH + 1.1, 0);
+      const crownFinL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 9, BUILDING_D - 2), finMat);
+      crownFinL.position.set(-HALF_W + 5, totalH + 4.5, 0);
+      const crownFinR = new THREE.Mesh(new THREE.BoxGeometry(1.2, 9, BUILDING_D - 2), finMat);
+      crownFinR.position.set(HALF_W - 5, totalH + 4.5, 0);
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(1.1, 14, 8), neonBandMat);
+      spire.position.set(0, totalH + 9, 0);
+      tradeGroupsTower.arch.add(crownBase, crownFinL, crownFinR, spire);
 
       buildingPivot.add(towerGroup);
     }
@@ -2371,7 +2478,7 @@
       });
 
       window.addEventListener('keydown', e => {
-        if (e.code === 'KeyM') showMinimapBriefly();
+        if (e.code === 'KeyM') toggleMinimap();
         if (e.code === 'KeyC' && !e.repeat) toggleCrawl();
         if (e.code === 'KeyF' && !e.repeat) toggleSit();
         keys[e.code] = true;
@@ -2447,17 +2554,12 @@
         state.buildingYaw = (Number(e.target.value) * Math.PI) / 180;
       });
 
-      let mapAutoHideTimer = null;
-      function showMinimapBriefly() {
+      function toggleMinimap() {
         const card = document.getElementById('minimap-card');
-        card.classList.remove('hidden');
-        drawMinimap();
-        clearTimeout(mapAutoHideTimer);
-        mapAutoHideTimer = setTimeout(() => {
-          card.classList.add('hidden');
-        }, 2500);
+        card.classList.toggle('hidden');
+        if (!card.classList.contains('hidden')) drawMinimap();
       }
-      document.getElementById('btn-toggle-map').addEventListener('click', showMinimapBriefly);
+      document.getElementById('btn-toggle-map').addEventListener('click', toggleMinimap);
       document.getElementById('btn-gyro').addEventListener('click', openGyroWalkthrough);
       document.getElementById('btn-gyro-enable').addEventListener('click', enableAndCalibrateGyro);
       document.getElementById('btn-gyro-disable').addEventListener('click', disableGyro);
